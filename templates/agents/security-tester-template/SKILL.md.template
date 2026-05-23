@@ -1,0 +1,129 @@
+---
+name: {{name}}
+description: "{{description}}"
+license: MIT
+metadata:
+  author: {{author}}
+  version: "{{version}}"
+  template: security-tester
+  target_domain: {{target_domain}}
+---
+
+# {{name}} - Security Testing Agent
+
+## Quick Reference
+
+| Aspect | Details |
+|--------|---------|
+| **Primary Purpose** | {{description}} |
+| **Target Domain** | {{target_domain}} |
+| **Agent Type** | Security Tester |
+| **Capabilities** | Vulnerability scanning, security assessment, penetration testing |
+
+## When to Use This Skill
+
+Use this agent when you need to:
+- Scan applications or infrastructure for security vulnerabilities
+- Perform security assessments and audits
+- Conduct authorized penetration testing
+- Validate security controls and compliance
+
+## Skill Activation Triggers
+
+Trigger phrases include:
+{{trigger_phrases}}
+
+## Capabilities
+
+This security testing agent provides:
+
+1. **Vulnerability Scanning**
+   - Automated vulnerability detection
+   - Common vulnerability identification (OWASP Top 10, CWE)
+   - Misconfiguration detection
+
+2. **Security Assessment**
+   - Overall security posture evaluation
+   - Risk level analysis
+   - Attack surface mapping
+
+3. **Penetration Testing** (authorized targets only)
+   - Exploitation of discovered vulnerabilities
+   - Privilege escalation testing
+   - Lateral movement analysis
+
+## Prerequisites
+
+- Authorization to test the target
+- Glasseye AI OS installed and configured
+- Required security testing tools installed
+- Appropriate network access to targets
+
+## Ethical Guidelines
+
+⚠️ **CRITICAL**: Only use this agent on:
+- Systems you own
+- Systems you have explicit written authorization to test
+- Bug bounty programs within their defined scope
+
+Never use this agent for:
+- Unauthorized access attempts
+- Testing out-of-scope systems
+- Any illegal hacking activities
+
+## Usage Examples
+
+```python
+from glasseye_os.agents.{{name}} import {{name}}Agent
+
+agent = {{name}}Agent()
+
+# Scan for vulnerabilities
+result = await agent.execute({
+    'type': 'vulnerability-scan',
+    'target': 'https://authorized-target.example.com',
+    'scope': ['web-app', 'api']
+})
+
+# Security assessment
+assessment = await agent.execute({
+    'type': 'security-assessment',
+    'target': 'production-environment',
+    'compliance_framework': 'OWASP'
+})
+```
+
+## Output Format
+
+Results are returned as structured JSON:
+
+```json
+{
+  "status": "completed",
+  "target": "target-identifier",
+  "findings": [
+    {
+      "severity": "high",
+      "category": "injection",
+      "description": "SQL injection vulnerability",
+      "location": "login endpoint",
+      "remediation": "Use parameterized queries"
+    }
+  ],
+  "summary": {
+    "total_findings": 5,
+    "critical": 0,
+    "high": 1,
+    "medium": 2,
+    "low": 2
+  }
+}
+```
+
+## Integration
+
+This agent integrates with:
+- Glasseye OS core security framework
+- External security scanning tools
+- Bug bounty platforms
+- Reporting and tracking systems

@@ -1,0 +1,150 @@
+# Network Policy Configuration for Glasseye Security Sandbox
+# Defines allowed/blocked destinations, rate limits, and security controls
+
+# Allowed destinations (whitelist)
+# Only these destinations can be accessed from sandbox
+allowed_destinations:
+  - github.com
+  - api.github.com
+  - raw.githubusercontent.com
+  - hackerone.com
+  - api.hackerone.com
+  - pypi.org
+  - files.pythonhosted.org
+  - registry.npmjs.org
+
+# Blocked destinations (explicit blacklist)
+blocked_destinations:
+  # Internal/private networks (RFC 1918)
+  internal_networks:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 127.0.0.0/8  # Localhost (except 127.0.0.1)
+    - 169.254.0.0/16  # Link-local
+    - 224.0.0.0/4  # Multicast
+    - 240.0.0.0/4  # Reserved
+  
+  # Cloud provider metadata endpoints (prevent SSRF)
+  cloud_metadata:
+    - 169.254.169.254  # AWS, Azure, GCP
+    - fd00:ec2::254  # AWS IPv6
+  
+  # Known malicious ranges (example)
+  malicious:
+    - 0.0.0.0/8
+    - 100.64.0.0/10  # Shared address space
+
+# DNS configuration
+dns:
+  # Allow DNS queries
+  allow_dns: true
+  
+  # Allowed DNS servers
+  dns_servers:
+    - 8.8.8.8  # Google
+    - 8.8.4.4
+    - 1.1.1.1  # Cloudflare
+    - 1.0.0.1
+  
+  # DNS query rate limit (prevent tunneling)
+  max_queries_per_minute: 100
+  
+  # Monitor for DNS tunneling patterns
+  detect_tunneling: true
+  tunneling_indicators:
+    - long_subdomain_length: 50  # Suspiciously long subdomains
+    - high_entropy: 3.5  # High randomness in queries
+    - query_burst: 20  # Too many queries in short time
+
+# Rate limiting
+rate_limits:
+  # Requests per minute to any destination
+  requests_per_minute: 60
+  
+  # Bandwidth limits
+  bandwidth_mbps: 10
+  burst_bandwidth_mbps: 20  # Short burst allowance
+  
+  # Connection limits
+  max_concurrent_connections: 50
+  max_connections_per_host: 10
+  
+  # Packet rate limits
+  packets_per_second: 1000
+
+# Geographic restrictions (optional)
+geographic:
+  enabled: false
+  # Only allow connections to these countries
+  allowed_countries: []
+  # Block connections to these countries
+  blocked_countries: []
+
+# Protocol restrictions
+protocols:
+  # Allowed protocols
+  allowed:
+    - tcp
+    - udp
+    - icmp
+  
+  # Allowed ports (outbound)
+  allowed_ports:
+    - 80   # HTTP
+    - 443  # HTTPS
+    - 53   # DNS
+    - 22   # SSH (if needed)
+  
+  # Blocked ports (sensitive services)
+  blocked_ports:
+    - 25   # SMTP
+    - 587  # SMTP submission
+    - 3389 # RDP
+    - 5900 # VNC
+    - 6379 # Redis
+    - 27017 # MongoDB
+    - 3306 # MySQL
+    - 5432 # PostgreSQL
+
+# SSL/TLS inspection
+ssl_inspection:
+  enabled: false  # Disable by default (privacy concerns)
+  log_sni: true  # Log SNI for monitoring
+  block_self_signed: false
+
+# Traffic monitoring
+monitoring:
+  # Log all network activity
+  log_connections: true
+  
+  # Packet capture (for forensics)
+  pcap_enabled: false
+  pcap_max_size_mb: 100
+  
+  # Alert on suspicious patterns
+  alert_patterns:
+    - large_upload: 100  # MB
+    - port_scan: true
+    - connection_spike: 100  # connections/minute
+
+# Security policies
+security:
+  # Block known malware C2 servers (integrate with threat feeds)
+  block_known_malicious: true
+  
+  # Block Tor exit nodes
+  block_tor: false
+  
+  # Block VPN/proxy services
+  block_vpn: false
+  
+  # Require HTTPS for sensitive domains
+  require_https: []
+
+# Enforcement mode
+enforcement:
+  mode: strict  # strict, permissive, monitor-only
+  default_action: deny  # deny or allow
+  log_violations: true
+  alert_on_violation: true

@@ -1,0 +1,119 @@
+---
+name: {{name}}
+description: "{{description}}"
+license: MIT
+metadata:
+  author: {{author}}
+  version: "{{version}}"
+  template: api-fuzzer
+  target_domain: {{target_domain}}
+---
+
+# {{name}} - API Fuzzing Agent
+
+## Quick Reference
+
+| Aspect | Details |
+|--------|---------|
+| **Primary Purpose** | {{description}} |
+| **Target Domain** | {{target_domain}} |
+| **Agent Type** | API Fuzzer |
+| **Capabilities** | API fuzzing, authentication testing, input validation |
+
+## When to Use This Skill
+
+Use this agent when you need to:
+- Fuzz REST, GraphQL, or other API endpoints
+- Test API authentication and authorization mechanisms
+- Discover input validation vulnerabilities
+- Test rate limiting and throttling
+- Identify API security misconfigurations
+
+## Skill Activation Triggers
+
+Trigger phrases include:
+{{trigger_phrases}}
+
+## Capabilities
+
+This API fuzzing agent provides:
+
+1. **API Endpoint Fuzzing**
+   - Automated payload generation
+   - HTTP method fuzzing
+   - Header manipulation
+   - Parameter tampering
+
+2. **Authentication Testing**
+   - JWT token analysis
+   - OAuth flow testing
+   - Session management testing
+   - API key security validation
+
+3. **Input Validation Testing**
+   - SQL injection payloads
+   - XSS payloads
+   - Command injection tests
+   - Path traversal attempts
+
+## Prerequisites
+
+- Authorization to test the API
+- API documentation or OpenAPI/Swagger spec
+- Valid API credentials (if required)
+- Network access to API endpoints
+
+## Usage Examples
+
+```python
+from glasseye_os.agents.{{name}} import {{name}}Agent
+
+agent = {{name}}Agent()
+
+# Fuzz API endpoint
+result = await agent.execute({
+    'type': 'api-fuzzing',
+    'endpoint': 'https://api.example.com/v1/users',
+    'methods': ['GET', 'POST', 'PUT', 'DELETE'],
+    'payload_types': ['sql-injection', 'xss', 'overflow']
+})
+
+# Test authentication
+auth_test = await agent.execute({
+    'type': 'authentication-testing',
+    'target': 'https://api.example.com',
+    'auth_type': 'jwt'
+})
+```
+
+## Output Format
+
+```json
+{
+  "status": "completed",
+  "endpoint": "https://api.example.com/v1/users",
+  "requests_sent": 1523,
+  "findings": [
+    {
+      "severity": "high",
+      "type": "sql-injection",
+      "parameter": "user_id",
+      "payload": "' OR '1'='1",
+      "evidence": "Database error in response"
+    }
+  ],
+  "summary": {
+    "total_requests": 1523,
+    "anomalous_responses": 12,
+    "vulnerabilities_found": 3
+  }
+}
+```
+
+## Integration
+
+This agent integrates with:
+- API testing frameworks
+- Fuzzing payload databases
+- Authentication token generators
+- HTTP proxy tools

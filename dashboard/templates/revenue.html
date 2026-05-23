@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revenue - Glasseye AI OS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-eye-fill"></i> Glasseye AI OS
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/agents">Agents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/findings">Findings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/revenue">Revenue</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <h2><i class="bi bi-cash-stack"></i> Bug Bounty Revenue</h2>
+        
+        <!-- Total Revenue Card -->
+        <div class="row mt-4 mb-4">
+            <div class="col-md-4">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h5>Total Revenue</h5>
+                        <h1 class="display-3" id="total-revenue">$0</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h5>This Month</h5>
+                        <h1 class="display-3" id="month-revenue">$0</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h5>Acceptance Rate</h5>
+                        <h1 class="display-3" id="acceptance-rate">0%</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Charts -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-bar-chart"></i> Revenue by Target</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="target-revenue-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-robot"></i> Revenue by Agent</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="agent-revenue-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        let targetChart, agentChart;
+
+        function loadRevenue() {
+            fetch('/api/metrics/bounty')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('total-revenue').textContent = '$' + (data.revenue.total || 0).toLocaleString();
+                    document.getElementById('acceptance-rate').textContent = (data.acceptance_rate || 0).toFixed(1) + '%';
+
+                    // Update charts
+                    if (targetChart) {
+                        updateChart(targetChart, data.revenue.by_target || {});
+                    } else {
+                        createTargetChart(data.revenue.by_target || {});
+                    }
+
+                    if (agentChart) {
+                        updateChart(agentChart, data.revenue.by_agent || {});
+                    } else {
+                        createAgentChart(data.revenue.by_agent || {});
+                    }
+                });
+        }
+
+        function createTargetChart(data) {
+            const ctx = document.getElementById('target-revenue-chart').getContext('2d');
+            targetChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: Object.values(data),
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function createAgentChart(data) {
+            const ctx = document.getElementById('agent-revenue-chart').getContext('2d');
+            agentChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: Object.values(data),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.5)',
+                            'rgba(54, 162, 235, 0.5)',
+                            'rgba(255, 206, 86, 0.5)',
+                            'rgba(75, 192, 192, 0.5)',
+                            'rgba(153, 102, 255, 0.5)',
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
+
+        function updateChart(chart, data) {
+            chart.data.labels = Object.keys(data);
+            chart.data.datasets[0].data = Object.values(data);
+            chart.update();
+        }
+
+        loadRevenue();
+        setInterval(loadRevenue, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agents - Glasseye AI OS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-eye-fill"></i> Glasseye AI OS
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/agents">Agents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/findings">Findings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/revenue">Revenue</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <h2><i class="bi bi-robot"></i> Security Agent Status</h2>
+        
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <table class="table table-hover" id="agents-table">
+                            <thead>
+                                <tr>
+                                    <th>Agent Name</th>
+                                    <th>Status</th>
+                                    <th>Uptime</th>
+                                    <th>Tasks Completed</th>
+                                    <th>Findings</th>
+                                    <th>CPU %</th>
+                                    <th>Memory (MB)</th>
+                                    <th>Errors</th>
+                                </tr>
+                            </thead>
+                            <tbody id="agents-tbody">
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">Loading agents...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function loadAgents() {
+            fetch('/api/metrics/agents')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('agents-tbody');
+                    if (data.agents && data.agents.length > 0) {
+                        tbody.innerHTML = data.agents.map(agent => `
+                            <tr>
+                                <td><strong>${agent.name}</strong></td>
+                                <td><span class="badge bg-${getStatusColor(agent.status)}">${agent.status}</span></td>
+                                <td>${formatUptime(agent.uptime_seconds)}</td>
+                                <td>${agent.tasks_completed}</td>
+                                <td><span class="badge bg-primary">${agent.findings}</span></td>
+                                <td>${agent.cpu_usage.toFixed(1)}%</td>
+                                <td>${agent.memory_mb.toFixed(1)}</td>
+                                <td>${agent.error_count > 0 ? `<span class="text-danger">${agent.error_count}</span>` : '0'}</td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">No agents running</td></tr>';
+                    }
+                });
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'running': 'success',
+                'idle': 'info',
+                'crashed': 'danger',
+                'maintenance': 'warning',
+                'stopped': 'secondary'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        function formatUptime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            return `${hours}h ${minutes}m`;
+        }
+
+        loadAgents();
+        setInterval(loadAgents, 5000);
+    </script>
+</body>
+</html>

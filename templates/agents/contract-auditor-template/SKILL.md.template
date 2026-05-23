@@ -1,0 +1,119 @@
+---
+name: {{name}}
+description: "{{description}}"
+license: MIT
+metadata:
+  author: {{author}}
+  version: "{{version}}"
+  template: contract-auditor
+  target_domain: {{target_domain}}
+---
+
+# {{name}} - Smart Contract Auditor
+
+## Quick Reference
+
+| Aspect | Details |
+|--------|---------|
+| **Primary Purpose** | {{description}} |
+| **Target Domain** | {{target_domain}} |
+| **Agent Type** | Contract Auditor |
+| **Capabilities** | Smart contract auditing, gas optimization, upgrade safety |
+
+## When to Use This Skill
+
+Use this agent when you need to:
+- Audit Solidity or Vyper smart contracts
+- Detect common vulnerabilities (reentrancy, overflow, access control)
+- Analyze gas usage and optimize costs
+- Validate proxy upgrade safety
+- Review DeFi protocol security
+
+## Skill Activation Triggers
+
+Trigger phrases include:
+{{trigger_phrases}}
+
+## Capabilities
+
+This contract auditing agent provides:
+
+1. **Vulnerability Detection**
+   - Reentrancy attacks
+   - Integer overflow/underflow
+   - Access control issues
+   - Delegatecall vulnerabilities
+   - Storage collision risks
+
+2. **Gas Optimization**
+   - Storage optimization suggestions
+   - Loop optimization
+   - Function visibility optimization
+   - Packing recommendations
+
+3. **Upgrade Safety**
+   - Proxy pattern validation
+   - Storage layout compatibility
+   - Initialization safety
+   - Function selector collision detection
+
+## Prerequisites
+
+- Solidity/Vyper source code
+- Development environment (Hardhat, Foundry, or Truffle)
+- Optional: Historical deployment data
+
+## Usage Examples
+
+```python
+from glasseye_os.agents.{{name}} import {{name}}Agent
+
+agent = {{name}}Agent()
+
+# Audit contract
+result = await agent.execute({
+    'type': 'contract-audit',
+    'contract_path': './contracts/Token.sol',
+    'focus_areas': ['reentrancy', 'access-control', 'overflow']
+})
+
+# Gas optimization analysis
+gas_report = await agent.execute({
+    'type': 'gas-optimization',
+    'contract_path': './contracts/Token.sol'
+})
+```
+
+## Output Format
+
+```json
+{
+  "status": "completed",
+  "contract": "Token.sol",
+  "vulnerabilities": [
+    {
+      "severity": "critical",
+      "type": "reentrancy",
+      "location": "withdraw() function, line 45",
+      "description": "State update after external call",
+      "recommendation": "Move state update before external call",
+      "swc_id": "SWC-107"
+    }
+  ],
+  "summary": {
+    "critical": 1,
+    "high": 0,
+    "medium": 2,
+    "low": 3,
+    "informational": 5
+  }
+}
+```
+
+## Integration
+
+This agent integrates with:
+- Slither static analyzer
+- Mythril symbolic executor
+- Foundry/Hardhat testing frameworks
+- Bug bounty platforms (Immunefi, Code4rena)

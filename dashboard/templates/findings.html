@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findings - Glasseye AI OS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-eye-fill"></i> Glasseye AI OS
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/agents">Agents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/findings">Findings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/revenue">Revenue</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <h2><i class="bi bi-shield-exclamation"></i> Bug Bounty Findings</h2>
+        
+        <!-- Summary Cards -->
+        <div class="row mt-4 mb-4">
+            <div class="col-md-2">
+                <div class="card text-center border-danger">
+                    <div class="card-body">
+                        <h6 class="text-danger">Critical</h6>
+                        <h3 id="critical-count">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center border-warning">
+                    <div class="card-body">
+                        <h6 class="text-warning">High</h6>
+                        <h3 id="high-count">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center border-info">
+                    <div class="card-body">
+                        <h6 class="text-info">Medium</h6>
+                        <h3 id="medium-count">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center border-secondary">
+                    <div class="card-body">
+                        <h6 class="text-secondary">Low</h6>
+                        <h3 id="low-count">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center border-dark">
+                    <div class="card-body">
+                        <h6>Info</h6>
+                        <h3 id="info-count">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center bg-primary text-white">
+                    <div class="card-body">
+                        <h6>Total</h6>
+                        <h3 id="total-count">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submissions Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-send"></i> Submission Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <p class="mb-1"><strong>Pending:</strong> <span id="pending-count">0</span></p>
+                            </div>
+                            <div class="col-md-2">
+                                <p class="mb-1"><strong>Triaged:</strong> <span id="triaged-count">0</span></p>
+                            </div>
+                            <div class="col-md-2">
+                                <p class="mb-1 text-success"><strong>Accepted:</strong> <span id="accepted-count">0</span></p>
+                            </div>
+                            <div class="col-md-2">
+                                <p class="mb-1 text-danger"><strong>Rejected:</strong> <span id="rejected-count">0</span></p>
+                            </div>
+                            <div class="col-md-2">
+                                <p class="mb-1 text-warning"><strong>Duplicate:</strong> <span id="duplicate-count">0</span></p>
+                            </div>
+                            <div class="col-md-2">
+                                <p class="mb-1"><strong>Acceptance Rate:</strong> <span id="acceptance-rate">0%</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function loadFindings() {
+            fetch('/api/metrics/bounty')
+                .then(res => res.json())
+                .then(data => {
+                    // Update severity counts
+                    document.getElementById('critical-count').textContent = data.findings_by_severity.critical || 0;
+                    document.getElementById('high-count').textContent = data.findings_by_severity.high || 0;
+                    document.getElementById('medium-count').textContent = data.findings_by_severity.medium || 0;
+                    document.getElementById('low-count').textContent = data.findings_by_severity.low || 0;
+                    document.getElementById('info-count').textContent = data.findings_by_severity.info || 0;
+                    document.getElementById('total-count').textContent = data.total_findings || 0;
+
+                    // Update submission status
+                    document.getElementById('pending-count').textContent = data.submissions.pending || 0;
+                    document.getElementById('triaged-count').textContent = data.submissions.triaged || 0;
+                    document.getElementById('accepted-count').textContent = data.submissions.accepted || 0;
+                    document.getElementById('rejected-count').textContent = data.submissions.rejected || 0;
+                    document.getElementById('duplicate-count').textContent = data.submissions.duplicate || 0;
+                    document.getElementById('acceptance-rate').textContent = (data.acceptance_rate || 0).toFixed(1) + '%';
+                });
+        }
+
+        loadFindings();
+        setInterval(loadFindings, 5000);
+    </script>
+</body>
+</html>

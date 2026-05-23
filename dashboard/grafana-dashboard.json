@@ -1,0 +1,170 @@
+{
+  "dashboard": {
+    "title": "Glasseye AI OS Monitoring",
+    "tags": ["glasseye", "security", "bug-bounty"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "System CPU Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "glasseye_cpu_usage_percent",
+            "legendFormat": "CPU %"
+          }
+        ],
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      },
+      {
+        "id": 2,
+        "title": "Memory Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "glasseye_memory_usage_percent",
+            "legendFormat": "Memory %"
+          }
+        ],
+        "gridPos": {
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      },
+      {
+        "id": 3,
+        "title": "Disk Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "glasseye_disk_usage_percent",
+            "legendFormat": "Disk %"
+          }
+        ],
+        "gridPos": {
+          "x": 16,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      },
+      {
+        "id": 4,
+        "title": "Active Agents by Status",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "glasseye_active_agents_total",
+            "legendFormat": "{{status}}"
+          }
+        ],
+        "gridPos": {
+          "x": 0,
+          "y": 8,
+          "w": 12,
+          "h": 8
+        }
+      },
+      {
+        "id": 5,
+        "title": "Findings by Severity",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "glasseye_bounty_findings_total",
+            "legendFormat": "{{severity}}"
+          }
+        ],
+        "gridPos": {
+          "x": 12,
+          "y": 8,
+          "w": 12,
+          "h": 8
+        }
+      },
+      {
+        "id": 6,
+        "title": "Total Revenue",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "glasseye_bounty_revenue_usd",
+            "legendFormat": "Revenue"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyUSD"
+          }
+        },
+        "gridPos": {
+          "x": 0,
+          "y": 16,
+          "w": 6,
+          "h": 4
+        }
+      },
+      {
+        "id": 7,
+        "title": "Total Findings",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(glasseye_bounty_findings_total)",
+            "legendFormat": "Findings"
+          }
+        ],
+        "gridPos": {
+          "x": 6,
+          "y": 16,
+          "w": 6,
+          "h": 4
+        }
+      },
+      {
+        "id": 8,
+        "title": "Agent Tasks Completed",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(glasseye_agent_tasks_completed_total[5m])",
+            "legendFormat": "{{agent_name}}"
+          }
+        ],
+        "gridPos": {
+          "x": 12,
+          "y": 16,
+          "w": 12,
+          "h": 8
+        }
+      },
+      {
+        "id": 9,
+        "title": "Submissions by Status",
+        "type": "bargauge",
+        "targets": [
+          {
+            "expr": "glasseye_bounty_submissions_total",
+            "legendFormat": "{{status}}"
+          }
+        ],
+        "gridPos": {
+          "x": 0,
+          "y": 20,
+          "w": 12,
+          "h": 8
+        }
+      }
+    ],
+    "refresh": "5s",
+    "schemaVersion": 27,
+    "version": 1
+  }
+}

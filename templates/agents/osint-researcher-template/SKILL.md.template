@@ -1,0 +1,140 @@
+---
+name: {{name}}
+description: "{{description}}"
+license: MIT
+metadata:
+  author: {{author}}
+  version: "{{version}}"
+  template: osint-researcher
+  target_domain: {{target_domain}}
+---
+
+# {{name}} - OSINT Research Agent
+
+## Quick Reference
+
+| Aspect | Details |
+|--------|---------|
+| **Primary Purpose** | {{description}} |
+| **Target Domain** | {{target_domain}} |
+| **Agent Type** | OSINT Researcher |
+| **Capabilities** | Intelligence gathering, reconnaissance, attack surface mapping |
+
+## When to Use This Skill
+
+Use this agent when you need to:
+- Gather open source intelligence on targets
+- Perform reconnaissance for bug bounty programs
+- Map external attack surfaces
+- Research infrastructure and technology stacks
+- Identify potential entry points
+
+## Skill Activation Triggers
+
+Trigger phrases include:
+{{trigger_phrases}}
+
+## Capabilities
+
+This OSINT research agent provides:
+
+1. **Intelligence Gathering**
+   - Domain enumeration
+   - Subdomain discovery
+   - Technology stack identification
+   - Employee and contact information
+   - Social media intelligence
+
+2. **Reconnaissance**
+   - Port scanning
+   - Service enumeration
+   - SSL/TLS certificate analysis
+   - DNS record analysis
+   - WHOIS lookups
+
+3. **Attack Surface Mapping**
+   - External asset inventory
+   - Entry point identification
+   - Technology vulnerability mapping
+   - Third-party service discovery
+
+## Prerequisites
+
+- Target authorization and scope definition
+- OSINT tools installed (amass, theHarvester, etc.)
+- API keys for OSINT data sources (optional)
+
+## Ethical Guidelines
+
+⚠️ **CRITICAL**: OSINT research must be:
+- Conducted only on authorized targets
+- Limited to publicly available information
+- Compliant with applicable laws and regulations
+- Respectful of privacy and data protection
+
+Never:
+- Access non-public systems or data
+- Perform active scanning without authorization
+- Violate terms of service of data sources
+
+## Usage Examples
+
+```python
+from glasseye_os.agents.{{name}} import {{name}}Agent
+
+agent = {{name}}Agent()
+
+# Research target
+result = await agent.execute({
+    'type': 'osint-research',
+    'target': 'example.com',
+    'focus': ['subdomains', 'tech-stack', 'employees']
+})
+
+# Reconnaissance
+recon = await agent.execute({
+    'type': 'reconnaissance',
+    'target': 'example.com',
+    'passive_only': True
+})
+```
+
+## Output Format
+
+```json
+{
+  "status": "completed",
+  "target": "example.com",
+  "findings": {
+    "subdomains": [
+      "api.example.com",
+      "staging.example.com"
+    ],
+    "technologies": [
+      "nginx/1.18.0",
+      "PHP/7.4.3"
+    ],
+    "contacts": [
+      {
+        "type": "email",
+        "value": "security@example.com",
+        "source": "DNS TXT record"
+      }
+    ]
+  },
+  "summary": {
+    "subdomains_discovered": 15,
+    "technologies_identified": 8,
+    "potential_entry_points": 4
+  }
+}
+```
+
+## Integration
+
+This agent integrates with:
+- OSINT framework tools (Maltego, SpiderFoot)
+- Passive DNS databases
+- Certificate transparency logs
+- Social media APIs
+- Bug bounty platform scoping tools

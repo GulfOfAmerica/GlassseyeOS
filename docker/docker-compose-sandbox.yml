@@ -1,0 +1,102 @@
+# Docker Compose configuration for Glasseye Security Sandbox
+# Provides multi-layer isolation with comprehensive security controls
+
+version: '3.8'
+
+services:
+  glasseye-sandbox:
+    build:
+      context: ..
+      dockerfile: docker/secure-sandbox.dockerfile
+    image: glasseye-sandbox:latest
+    container_name: glasseye-sandbox-${SANDBOX_ID:-default}
+    hostname: glasseye-sandbox
+    
+    # Read-only root filesystem
+    read_only: true
+    
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+      - apparmor=docker-default
+      - seccomp=/home/x/GlassseyeOS/docker/seccomp-profile.json
+    
+    # Drop all capabilities by default, add only what's needed
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_RAW  # Only for packet crafting (optional)
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+    
+    # Process limits
+    pids_limit: 100
+    
+    # Network configuration
+    networks:
+      - sandbox_net
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    
+    # Tmpfs mounts for writable paths (with restrictions)
+    tmpfs:
+      - /tmp:noexec,nosuid,nodev,size=100m,mode=1777
+      - /run:noexec,nosuid,nodev,size=50m,mode=0755
+      - /workspace:exec,nosuid,nodev,size=500m,mode=0755
+    
+    # Volumes (minimal, read-only where possible)
+    volumes:
+      - sandbox-logs:/var/log/sandbox:rw
+      - /etc/localtime:/etc/localtime:ro
+    
+    # Environment variables
+    environment:
+      - SANDBOX_MODE=isolated
+      - PYTHONUNBUFFERED=1
+      - TZ=UTC
+      - HOME=/home/sandbox
+    
+    # Restart policy
+    restart: "no"
+    
+    # Logging configuration
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "sandbox,security"
+    
+    # User
+    user: "1000:1000"
+    
+    # Isolation enhancements
+    ipc: private
+    userns_mode: host
+    
+    # Prevent container from gaining new privileges
+    privileged: false
+
+networks:
+  sandbox_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+    driver_opts:
+      com.docker.network.bridge.name: br-sandbox
+      com.docker.network.bridge.enable_icc: "false"
+      com.docker.network.bridge.enable_ip_masquerade: "true"
+
+volumes:
+  sandbox-logs:
+    driver: local

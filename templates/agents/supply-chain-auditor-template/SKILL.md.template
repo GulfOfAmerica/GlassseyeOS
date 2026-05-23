@@ -1,0 +1,123 @@
+---
+name: {{name}}
+description: "{{description}}"
+license: MIT
+metadata:
+  author: {{author}}
+  version: "{{version}}"
+  template: supply-chain-auditor
+  target_domain: {{target_domain}}
+---
+
+# {{name}} - Supply Chain Auditor
+
+## Quick Reference
+
+| Aspect | Details |
+|--------|---------|
+| **Primary Purpose** | {{description}} |
+| **Target Domain** | {{target_domain}} |
+| **Agent Type** | Supply Chain Auditor |
+| **Capabilities** | Dependency auditing, integrity verification, typosquatting detection |
+
+## When to Use This Skill
+
+Use this agent when you need to:
+- Audit project dependencies for vulnerabilities
+- Verify package integrity and signatures
+- Detect typosquatting and malicious packages
+- Assess supply chain security risks
+- Monitor dependency updates and changes
+
+## Skill Activation Triggers
+
+Trigger phrases include:
+{{trigger_phrases}}
+
+## Capabilities
+
+This supply chain auditing agent provides:
+
+1. **Dependency Vulnerability Scanning**
+   - CVE database lookups
+   - Known vulnerability detection
+   - Outdated dependency identification
+   - License compliance checking
+
+2. **Package Integrity Verification**
+   - Checksum validation
+   - Signature verification
+   - Source code inspection
+   - Build reproducibility checks
+
+3. **Typosquatting Detection**
+   - Name similarity analysis
+   - Suspicious package identification
+   - Maintainer verification
+   - Download pattern analysis
+
+## Prerequisites
+
+- Access to package manifest files (package.json, requirements.txt, etc.)
+- Internet access for vulnerability databases
+- Optional: API keys for security databases (Snyk, Sonatype, etc.)
+
+## Usage Examples
+
+```python
+from glasseye_os.agents.{{name}} import {{name}}Agent
+
+agent = {{name}}Agent()
+
+# Audit dependencies
+result = await agent.execute({
+    'type': 'dependency-audit',
+    'project_path': './my-project',
+    'package_manager': 'npm'
+})
+
+# Verify package integrity
+verification = await agent.execute({
+    'type': 'integrity-verification',
+    'package': 'express@4.18.2',
+    'registry': 'npm'
+})
+```
+
+## Output Format
+
+```json
+{
+  "status": "completed",
+  "project": "./my-project",
+  "vulnerabilities": [
+    {
+      "severity": "high",
+      "package": "lodash",
+      "version": "4.17.15",
+      "cve_id": "CVE-2020-8203",
+      "description": "Prototype pollution vulnerability",
+      "fixed_in": "4.17.19",
+      "recommendation": "Update to latest version"
+    }
+  ],
+  "summary": {
+    "total_dependencies": 523,
+    "direct_dependencies": 45,
+    "vulnerabilities_found": 8,
+    "critical": 0,
+    "high": 2,
+    "medium": 4,
+    "low": 2
+  }
+}
+```
+
+## Integration
+
+This agent integrates with:
+- NPM, PyPI, Maven, NuGet registries
+- CVE and NVD databases
+- Snyk, GitHub Dependabot
+- SBOM (Software Bill of Materials) tools
+- Supply chain security platforms
